@@ -1,0 +1,37 @@
+
+name: Extract portfolio ZIP
+
+on:
+  push:
+    branches:
+      - principal
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v4
+
+      - name: Extract portfolio
+        run: |
+          mkdir -p extracted
+          unzip -o joseph-clivens-portfolio-github-ready.zip -d extracted
+          cp -a extracted/. .
+          rm -rf extracted
+          rm -f joseph-clivens-portfolio-github-ready.zip
+
+      - name: Save extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract portfolio files"
+            git push
+          fi
